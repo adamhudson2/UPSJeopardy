@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Delivery Day Jeopardy</title>
+  <style>
+    :root {
+      --brown: #351c15;
+      --brown2: #4a2b20;
+      --brown3: #241109;
+      --gold: #ffb500;
+      --cream: #fff4d6;
+      --red: #d9534f;
+      --green: #3fae5a;
+      color-scheme: dark;
+      box-sizing: border-box;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px)
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    body {
+      margin: 0;
+      background: var(--brown3);
+      color: var(--cream);
+      font-family: "Helvetica Neue", Arial, sans-serif;
+      min-height: 100vh
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 20px;
+      background: var(--brown);
+      border-bottom: 4px solid var(--gold)
+    }
+
+    .badge {
+      width: 44px;
+      height: 52px;
+      background: var(--gold);
+      clip-path: polygon(0 0, 100% 0, 100% 62%, 50% 100%, 0 62%);
+      display: grid;
+      place-items: start center;
+      padding-top: 8px;
+      color: var(--brown);
+      font-weight: 900;
+      font-size: 13px
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 22px;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      flex: 1
+    }
+
+    h1 span {
+      color: var(--gold)
+    }
+
+    button {
+      font: inherit;
+      cursor: pointer;
+      border: 0;
+      border-radius: 6px
+    }
+
+    .hbtn {
+      background: var(--brown2);
+      color: var(--cream);
+      padding: 8px 14px;
+      font-weight: 700;
+      border: 1px solid var(--gold)
+    }
+
+    .hbtn:hover {
+      background: var(--gold);
+      color: var(--brown)
+    }
+
+    .hbtn:disabled {
+      opacity: .35;
+      pointer-events: none
+    }
+
+    main {
+      display: grid;
+      grid-template-columns: 320px minmax(0, 1fr) 320px;
+      gap: 18px;
+      padding: 18px 20px;
+      max-width: 1900px;
+      margin: auto
+    }
+
+    @media(max-width:1000px) {
+      main {
+        grid-template-columns: 1fr
+      }
+    }
+
+    .board {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+      align-self: start;
+      align-content: start;
+      min-width: 0
+    }
+
+    .cat {
+      background: linear-gradient(var(--gold), #e69f00);
+      color: var(--brown);
+      font-weight: 900;
+      text-transform: uppercase;
+      text-align: center;
+      padding: 18px 8px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      min-height: 100px;
+      font-size: clamp(15px, 1.8vw, 28px);
+      letter-spacing: .06em;
+      line-height: 1.15;
+      border: 3px solid var(--cream);
+      box-shadow: 0 4px 0 #8a5a00, 0 0 18px rgba(255, 181, 0, .35)
+    }
+
+    .tile {
+      width: 100%;
+      background: var(--brown);
+      color: var(--gold);
+      font-weight: 900;
+      font-size: clamp(18px, 2.6vw, 38px);
+      padding: 0;
+      aspect-ratio: 16/10;
+      border: 2px solid var(--brown2);
+      transition: .15s
+    }
+
+    .tile:hover {
+      background: var(--gold);
+      color: var(--brown);
+      transform: scale(1.04)
+    }
+
+    .tile.used {
+      background: transparent;
+      color: transparent;
+      border: 2px dashed var(--brown2);
+      position: relative
+    }
+
+    .tile.used::after {
+      content: "✓";
+      color: var(--brown2);
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      font-size: 24px
+    }
+
+    .tile.used:hover {
+      border-color: var(--gold);
+      transform: none
+    }
+
+    .tile.used:hover::after {
+      content: "reopen";
+      font-size: 13px;
+      color: var(--gold)
+    }
+
+    aside {
+      background: var(--brown);
+      border: 2px solid var(--gold);
+      border-radius: 10px;
+      padding: 14px;
+      align-self: stretch
+    }
+
+    aside h2 {
+      margin: 0 0 14px;
+      color: var(--gold);
+      text-transform: uppercase;
+      font-size: 21px;
+      letter-spacing: .08em
+    }
+
+    .rules ol {
+      margin: 0;
+      padding-left: 22px;
+      font-size: 18px;
+      line-height: 1.5
+    }
+
+    .rules li {
+      margin-bottom: 10px
+    }
+
+    .rules li::marker {
+      color: var(--gold);
+      font-weight: 900
+    }
+
+    .team {
+      display: grid;
+      grid-template-columns: 44px 1fr auto;
+      gap: 10px;
+      align-items: center;
+      background: var(--brown2);
+      border-radius: 10px;
+      padding: 16px 14px;
+      margin-bottom: 12px;
+      border-left: 6px solid var(--gold)
+    }
+
+    .team.lead {
+      background: #5e3a10;
+      box-shadow: 0 0 0 2px var(--gold)
+    }
+
+    .rank {
+      font-size: 34px;
+      font-weight: 900;
+      color: var(--gold);
+      text-align: center
+    }
+
+    .team input {
+      background: transparent;
+      border: 0;
+      border-bottom: 1px dashed #8a6a4a;
+      color: var(--cream);
+      font: inherit;
+      font-size: 22px;
+      font-weight: 700;
+      width: 100%;
+      padding: 2px
+    }
+
+    .team small {
+      display: block;
+      color: #c9b08a;
+      font-size: 13px;
+      margin-top: 2px
+    }
+
+    .score {
+      font-size: 46px;
+      line-height: 1;
+      font-weight: 900;
+      color: var(--gold)
+    }
+
+    .score.neg {
+      color: var(--red)
+    }
+
+    .team input.pl {
+      font-size: 15px;
+      font-weight: 400;
+      color: #e6d3ad;
+      border-bottom-style: dotted;
+      margin-top: 4px
+    }
+
+    .adj button[data-rm] {
+      flex: .7;
+      color: #e8a29f
+    }
+
+    .tctl button {
+      width: 100%;
+      background: var(--gold);
+      color: var(--brown);
+      padding: 12px;
+      font-weight: 800;
+      font-size: 16px
+    }
+
+    .tctl button:disabled {
+      opacity: .35;
+      cursor: default
+    }
+
+    .adj {
+      grid-column: 2/4;
+      display: flex;
+      gap: 6px
+    }
+
+    .adj button {
+      flex: 1;
+      background: var(--brown);
+      color: var(--cream);
+      padding: 8px;
+      font-size: 15px;
+      border: 1px solid #6b4a3a
+    }
+
+    .adj button:hover {
+      border-color: var(--gold)
+    }
+
+    #modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 8, 3, .92);
+      display: none;
+      place-items: center;
+      padding: 20px;
+      z-index: 10
+    }
+
+    #modal.open {
+      display: grid
+    }
+
+    .card {
+      background: var(--brown);
+      border: 4px solid var(--gold);
+      border-radius: 14px;
+      width: min(1000px, 100%);
+      max-height: 100%;
+      overflow: auto;
+      padding: 28px 34px;
+      text-align: center
+    }
+
+    .meta {
+      color: var(--gold);
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: .12em
+    }
+
+    .q {
+      font-size: clamp(24px, 4vw, 52px);
+      font-weight: 800;
+      margin: 22px 0;
+      line-height: 1.2
+    }
+
+    .a {
+      font-size: clamp(20px, 3vw, 36px);
+      color: var(--gold);
+      font-weight: 800;
+      min-height: 1.3em;
+      margin-bottom: 18px;
+      visibility: hidden
+    }
+
+    .a.show {
+      visibility: visible
+    }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      margin-top: 12px
+    }
+
+    .btn {
+      padding: 12px 20px;
+      font-weight: 800;
+      background: var(--gold);
+      color: var(--brown);
+      font-size: 16px
+    }
+
+    .btn.ghost {
+      background: transparent;
+      color: var(--cream);
+      border: 1px solid var(--gold)
+    }
+
+    .btn:hover {
+      filter: brightness(1.15)
+    }
+
+    .award {
+      display: flex;
+      gap: 4px
+    }
+
+    .award button {
+      padding: 12px 14px;
+      font-weight: 800;
+      font-size: 15px
+    }
+
+    .ok {
+      background: var(--green);
+      color: #fff
+    }
+
+    .no {
+      background: var(--red);
+      color: #fff
+    }
+
+    .lbl {
+      width: 100%;
+      font-size: 13px;
+      color: #c9b08a;
+      margin-top: 14px
+    }
+
+    /* splash */
+    #splash {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      background: radial-gradient(circle at 50% 30%, var(--brown2), var(--brown3) 70%);
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      overflow: auto;
+      cursor: pointer
+    }
+
+    #splash.hide,
+    #setup.hide {
+      display: none
+    }
+
+    #setup {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      background: radial-gradient(circle at 50% 30%, var(--brown2), var(--brown3) 70%);
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      overflow: auto
+    }
+
+    .srow {
+      display: grid;
+      grid-template-columns: 1fr 1.4fr 100px auto;
+      gap: 8px;
+      margin-bottom: 10px;
+      text-align: left;
+      align-items: center
+    }
+
+    .srow input {
+      background: var(--brown2);
+      border: 1px solid #6b4a3a;
+      border-radius: 6px;
+      color: var(--cream);
+      font: inherit;
+      font-size: 18px;
+      padding: 10px;
+      width: 100%
+    }
+
+    .srow input:focus {
+      outline: 2px solid var(--gold)
+    }
+
+    .srow .btn {
+      font-size: 15px;
+      padding: 10px 14px
+    }
+
+    .srow .btn:disabled {
+      opacity: .3;
+      pointer-events: none
+    }
+
+    .shead {
+      color: var(--gold);
+      font-weight: 800;
+      text-transform: uppercase;
+      font-size: 13px;
+      letter-spacing: .1em;
+      margin-bottom: 4px
+    }
+
+    @media(max-width:700px) {
+      .srow {
+        grid-template-columns: 1fr 1fr
+      }
+    }
+
+    .lbh {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px
+    }
+
+    .lbh h2 {
+      margin: 0
+    }
+
+    .tn {
+      font-size: 22px;
+      font-weight: 700
+    }
+
+    .tp {
+      font-size: 15px;
+      color: #e6d3ad;
+      margin-top: 2px
+    }
+
+    .sp {
+      max-width: 900px;
+      width: 100%;
+      text-align: center;
+      cursor: default;
+      border: 4px solid var(--gold);
+      border-radius: 18px;
+      background: var(--brown);
+      padding: 30px 40px
+    }
+
+    .sp .badge {
+      width: 80px;
+      height: 94px;
+      font-size: 22px;
+      padding-top: 14px;
+      margin: 0 auto 10px
+    }
+
+    .sp h1 {
+      font-size: clamp(28px, 5vw, 52px);
+      flex: none
+    }
+
+    .sp .sub {
+      color: var(--gold);
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      font-weight: 800;
+      margin: 6px 0 18px
+    }
+
+    .sp ol {
+      text-align: left;
+      font-size: clamp(17px, 2.2vw, 24px);
+      line-height: 1.45;
+      margin: 0 auto 20px;
+      max-width: 760px;
+      padding-left: 28px
+    }
+
+    .sp li {
+      margin-bottom: 10px
+    }
+
+    .sp li::marker {
+      color: var(--gold);
+      font-weight: 900
+    }
+
+    .vals {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: center;
+      margin-bottom: 22px
+    }
+
+    .vals span {
+      background: var(--gold);
+      color: var(--brown);
+      font-weight: 900;
+      font-size: 24px;
+      padding: 8px 20px;
+      border-radius: 8px
+    }
+
+    .sp .btn {
+      font-size: 22px;
+      padding: 16px 36px
+    }
+
+    .hint {
+      color: #c9b08a;
+      font-size: 13px;
+      margin-top: 12px
+    }
+  </style>
+</head>
+
+<body>
+  <div id="splash">
+    <div class="sp">
+      <div class="badge">QUIZ</div>
+      <h1>Delivery Day <span>Jeopardy</span></h1>
+      <div class="sub">How to play</div>
+      <ol id="spRules"></ol>
+      <div class="vals"><span>100 pts</span><span>200 pts</span><span>300 pts</span><span>400 pts</span><span>500
+          pts</span></div>
+      <button class="btn" id="go">Next: set up teams →</button>
+      <div class="hint">Click anywhere, press Enter, or hit the button to start</div>
+    </div>
+  </div>
+  <div id="setup" class="hide">
+    <div class="sp">
+      <h1>Set up <span>teams</span></h1>
+      <div class="sub">Add, rename or remove teams (up to 6)</div>
+      <div id="setupList"></div>
+      <div class="row"><button class="btn ghost" id="addT">+ Add team</button></div>
+      <div style="margin-top:22px"><button class="btn" id="startGame">Start game →</button></div>
+    </div>
+  </div>
+  <header>
+    <div class="badge">QUIZ</div>
+    <h1>Delivery Day <span>Jeopardy</span></h1>
+    <button class="hbtn" id="showSplash">Rules</button>
+    <button class="hbtn" id="undo">↶ Undo last</button>
+    <button class="hbtn" id="reset">Reset game</button>
+  </header>
+  <main>
+    <aside class="rules">
+      <h2>📋 How to play</h2>
+      <ol id="sideRules"></ol>
+    </aside>
+    <div class="board" id="board"></div>
+    <aside>
+      <div class="lbh">
+        <h2>🏆 Leaderboard</h2><button class="hbtn" id="editT">✎ Edit</button>
+      </div>
+      <div id="lb"></div>
+    </aside>
+  </main>
+  <div id="modal">
+    <div class="card" id="card"></div>
+  </div>
+
+  <script>
+    /* ========= EDIT YOUR QUIZ HERE =========
+       5 categories x 5 questions. Rows (top → bottom) are worth VALUES below.
+       ph(n) makes 5 placeholder questions for category n. To fill one in, replace ph(3) with:
+       [{q:"Question",a:"Answer"}, ... 5 of them] */
+    const CATS = ["Fauna", "World", "Showbiz", "Sports &amp; Games", "Wildcard"];
+    const VALUES = [100, 200, 300, 400, 500];
+    const ph = n => VALUES.map((v, i) => ({ q: `Placeholder question ${n}-${i + 1} (${v})`, a: `Answer ${n}-${i + 1}` }));
+    const Q = [
+      [ // Animals
+        { q: "The elephant is the largest land animal by weight; this animal is second.", a: "Rhino" },
+        { q: "Despite having three hearts, this marine animal has blue blood because its blood uses copper to transport oxygen.", a: "Octopus" },
+        { q: "This mammal is the only one capable of true sustained flight, rather than simply gliding.", a: "Bat" },
+        { q: "This Australian mammal lays eggs, has a duck-like bill, and detects electrical signals from its prey.", a: "Platypus" },
+        { q: "This mammal can hold its breath underwater for up to 90 minutes and sleeps with only half of its brain at a time.", a: "Dolphin" }],
+      [ // On the Map (Geography)
+        { q: "Which is the largest ocean on Earth?", a: "Pacific" },
+        { q: "Which country has the most natural lakes in the world?", a: "Canada" },
+        { q: "Which EU member state has the highest number of islands, with an estimated 267,570 islands?", a: "Sweden" },
+        { q: "Which African country has more pyramids than Egypt?", a: "Sudan" },
+        { q: "Which country has the world’s only national flag that is not quadrilateral (four-sided)?", a: "Nepal" }],
+      [ // Entertainment
+        { q: "This fictional wizard’s scar is shaped like a lightning bolt, and his wand has a phoenix feather core.", a: "Harry Potter" },
+        { q: "Released in 1994, this Quentin Tarantino crime film jumps out of chronological order and features John Travolta and Uma Thurman dancing at Jack Rabbit Slim’s.", a: "Pulp Fiction" },
+        { q: "This 1980s sitcom set in a Boston bar had a theme song famously ending with “where everybody knows your name.”", a: "Cheers" },
+        { q: "This 1966 spaghetti western directed by Sergio Leone features three gunslingers—Blondie, Angel Eyes, and Tuco—hunting for buried Confederate gold during the American Civil War.", a: "The Good, the Bad and the Ugly" },
+        { q: "Studio Ghibli co-founder Hayao Miyazaki directed this 2001 animated Oscar winner about a young girl named Chihiro working in a spirit bathhouse.", a: "Spirited Away" }],
+      [ // Sports & Games
+        { q: "Popularised worldwide by its 1989 Game Boy release, this puzzle game challenges players to rotate and stack falling shapes called “Tetriminos.”", a: "Tetris" },
+        { q: "In Monopoly, passing this corner square awards a player $200.", a: "Go" },
+        { q: "This term describes a score of three under par on a single hole in golf.", a: "Albatross" },
+        { q: "In standard international chess, this is the only piece on the board capable of jumping over other pieces.", a: "The knight" },
+        { q: "Held annually in Las Vegas, this surprisingly real esport challenges contestants to solve complex financial and logic puzzles faster than their opponents.", a: "The Microsoft Excel World Championship" }],
+      [ // Potpourri
+        { q: "In English, this is the only month of the year whose name contains just three letters.", a: "May" },
+        { q: "This everyday fastener—originally invented in 1941 by Swiss engineer George de Mestral after burrs stuck to his dog’s fur—gets its name from the French words for “velvet” and “hook.”", a: "Velcro" },
+        { q: "Located in the Pacific Ocean between Japan and Guam, this crescent-shaped trough contains Challenger Deep, the deepest known point on Earth’s seabed.", a: "The Mariana Trench" },
+        { q: "Before he became a famous fairy-tale author, this Danish writer published plays, novels, and travelogues—and is best remembered today for stories like The Ugly Duckling and The Little Mermaid.", a: "Hans Christian Andersen" },
+        { q: "Taking its name from the Greek word for “new,” this chemical element is the second-lightest noble gas and is famous for producing a bright orange-red glow in glass advertising signs.", a: "Neon" }]
+    ];
+    const RULES = [
+      "Teams of two. Pick a tile and the question appears on screen.",
+      "<b>Put your hand up</b> as a team when you know the answer. First hand up answers.",
+      "Correct = the tile’s points. Wrong = lose the points, and the other teams can try.",
+      "Harder questions are worth more: from 100 up to 500 points.",
+      "Highest score on the leaderboard wins!"];
+    /* ========= END EDIT AREA ========= */
+
+    const $ = id => document.getElementById(id);
+    const fresh = () => ({ used: {}, teams: [{ n: "Team 1", s: 0 }, { n: "Team 2", s: 0 }, { n: "Team 3", s: 0 }] });
+    let S = fresh(), hist = [], cur = null, armed = false;
+    try { const j = localStorage.getItem("quizState"); if (j) S = JSON.parse(j); } catch (e) { }
+    const save = () => { try { localStorage.setItem("quizState", JSON.stringify(S)); } catch (e) { } };
+    const snap = () => { hist.push(JSON.stringify(S)); if (hist.length > 100) hist.shift(); };
+    const commit = () => { save(); render(); };
+    const rulesHtml = RULES.map(r => `<li>${r}</li>`).join("");
+    $("spRules").innerHTML = rulesHtml; $("sideRules").innerHTML = rulesHtml;
+
+    function render() {
+      let h = CATS.map(c => `<div class="cat">${c}</div>`).join("");
+      for (let r = 0; r < VALUES.length; r++) for (let c = 0; c < CATS.length; c++) {
+        h += `<button class="tile ${S.used[c + "-" + r] ? "used" : ""}" data-c="${c}" data-r="${r}">${VALUES[r]}</button>`;
+      }
+      $("board").innerHTML = h;
+      const order = S.teams.map((t, i) => ({ ...t, i })).sort((a, b) => b.s - a.s), top = order[0].s;
+      $("lb").innerHTML = order.map((t, rank) => `
+    <div class="team ${t.s === top && top > 0 ? "lead" : ""}">
+      <div class="rank">${rank + 1}</div>
+      <div><div class="tn">${esc(t.n)}</div><div class="tp">${esc(t.p)}</div></div>
+      <div class="score ${t.s < 0 ? "neg" : ""}">${t.s}</div>
+      
+    </div>`).join("");
+      $("undo").disabled = !hist.length;
+      $("addT").disabled = S.teams.length >= 6;
+    }
+
+    function openQ(c, r) {
+      cur = { c, r, k: c + "-" + r }; const item = Q[c][r], v = VALUES[r];
+      $("card").innerHTML = `<div class="meta">${CATS[c]} · ${v} points</div><div class="q">${item.q}</div><div class="a" id="ans">${item.a}</div>
+    <div class="row"><button class="btn ghost" data-act="back">← Back to board</button><button class="btn" data-act="reveal">Reveal answer</button></div>
+    <div class="lbl">Who answered?</div><div class="row">` +
+        S.teams.map((t, i) => `<div class="award"><button class="ok" data-act="ok" data-i="${i}">✓ ${t.n} +${v}</button><button class="no" data-act="no" data-i="${i}">✗ −${v}</button></div>`).join("") +
+        `</div><div class="row"><button class="btn ghost" data-act="done">Nobody got it — mark as done</button></div>`;
+      $("modal").classList.add("open");
+    }
+    const closeQ = () => { $("modal").classList.remove("open"); cur = null; };
+    const esc = s => String(s || "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    let firstRun = true;
+    const closeSplash = () => { $("splash").classList.add("hide"); if (firstRun) { firstRun = false; openSetup(); } };
+    function renderSetup() {
+      $("setupList").innerHTML = `<div class="srow shead"><span>Team name</span><span>Players</span><span>Score</span><span></span></div>` +
+        S.teams.map((t, i) => `<div class="srow"><input data-i="${i}" data-f="n" value="${esc(t.n)}" placeholder="Team name" aria-label="Team name"><input data-i="${i}" data-f="p" value="${esc(t.p)}" placeholder="e.g. Sam &amp; Alex" aria-label="Players"><input type="number" step="100" data-i="${i}" data-f="s" value="${t.s}" aria-label="Score"><button class="btn ghost" data-rm="${i}" ${S.teams.length < 2 ? "disabled" : ""}>Remove</button></div>`).join("");
+      $("addT").disabled = S.teams.length >= 6;
+    }
+    const openSetup = () => { closeQ(); renderSetup(); $("setup").classList.remove("hide"); };
+    const closeSetup = () => { $("setup").classList.add("hide"); render(); };
+
+    $("board").onclick = e => { const t = e.target.closest(".tile"); if (t) openQ(+t.dataset.c, +t.dataset.r); };
+    $("card").onclick = e => {
+      const b = e.target.closest("[data-act]"); if (!b || !cur) return;
+      const a = b.dataset.act, v = VALUES[cur.r];
+      if (a === "back") return closeQ();
+      if (a === "reveal") return $("ans").classList.add("show");
+      snap();
+      if (a === "ok") { S.teams[+b.dataset.i].s += v; S.used[cur.k] = 1; closeQ(); }
+      if (a === "no") { S.teams[+b.dataset.i].s -= v; commit(); openQ(cur.c, cur.r); $("ans").classList.add("show"); return; }
+      if (a === "done") { S.used[cur.k] = 1; closeQ(); }
+      commit();
+    };
+    $("lb").onclick = e => { const x = e.target.closest("[data-rm]"); if (x) { if (S.teams.length > 1) { snap(); S.teams.splice(+x.dataset.rm, 1); commit(); } return; } const b = e.target.closest("[data-adj]"); if (!b) return; snap(); S.teams[+b.dataset.adj].s += +b.dataset.d; commit(); };
+    $("lb").oninput = e => { const d = e.target.dataset; if (d.i !== undefined) S.teams[+d.i].n = e.target.value; if (d.p !== undefined) S.teams[+d.p].p = e.target.value; save(); };
+    $("addT").onclick = () => { if (S.teams.length >= 6) return; snap(); S.teams.push({ n: "Team " + (S.teams.length + 1), s: 0, p: "" }); commit(); renderSetup(); };
+    $("editT").onclick = openSetup;
+    $("startGame").onclick = closeSetup;
+    $("setupList").oninput = e => { const d = e.target.dataset, t = S.teams[+d.i]; if (!t) return; if (d.f === "s") t.s = parseInt(e.target.value, 10) || 0; else t[d.f] = e.target.value; save(); };
+    $("setupList").onclick = e => { const x = e.target.closest("[data-rm]"); if (x && S.teams.length > 1) { snap(); S.teams.splice(+x.dataset.rm, 1); commit(); renderSetup(); } };
+    $("undo").onclick = () => { if (!hist.length) return; S = JSON.parse(hist.pop()); closeQ(); commit(); };
+    $("reset").onclick = () => {
+      if (!armed) { armed = true; $("reset").textContent = "Click again to confirm"; setTimeout(() => { armed = false; $("reset").textContent = "Reset game"; }, 3000); return; }
+      armed = false; $("reset").textContent = "Reset game"; snap(); S = fresh(); closeQ(); commit();
+    };
+    $("splash").onclick = e => { if (!e.target.closest(".sp") || e.target.id === "go") closeSplash(); };
+    $("showSplash").onclick = () => $("splash").classList.remove("hide");
+    document.addEventListener("keydown", e => {
+      if (!$("splash").classList.contains("hide")) { if (e.key === "Enter" || e.key === "Escape" || e.key === " ") { e.preventDefault(); closeSplash(); } return; }
+      if (e.key === "Escape") closeQ();
+    });
+    render();
+  </script>
+</body>
+
+</html>
